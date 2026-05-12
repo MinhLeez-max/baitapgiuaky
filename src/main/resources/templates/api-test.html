@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layouts/base :: layout('Test API', ~{::content})}">
+<body>
+<div th:fragment="content">
+
+    <div class="row">
+        <!-- Panel gửi request -->
+        <div class="col-md-5">
+            <div class="card card-primary">
+                <div class="card-header">
+                    <h3 class="card-title"><i class="fas fa-paper-plane mr-2"></i>Gửi Request</h3>
+                </div>
+                <div class="card-body">
+                    <div class="form-group">
+                        <label>Method</label>
+                        <select class="form-control" id="method">
+                            <option value="GET">GET</option>
+                            <option value="POST">POST</option>
+                            <option value="PUT">PUT</option>
+                            <option value="DELETE">DELETE</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>URL</label>
+                        <input type="text" class="form-control" id="url"
+                               value="/api/students" placeholder="/api/students">
+                    </div>
+                    <div class="form-group" id="bodyGroup" style="display:none;">
+                        <label>Body (JSON)</label>
+                        <textarea class="form-control" id="body" rows="6" placeholder='{
+  "fullName": "Nguyễn Văn A",
+  "studentCode": "SV100",
+  "email": "a@email.com",
+  "phone": "0901234567",
+  "major": "CNTT",
+  "enrollmentYear": 2024
+}'></textarea>
+                    </div>
+                    <button class="btn btn-primary btn-block" onclick="sendRequest()">
+                        <i class="fas fa-play mr-1"></i> Gửi Request
+                    </button>
+
+                    <hr>
+                    <p class="text-muted"><strong>Các endpoint có sẵn:</strong></p>
+                    <div class="btn-group-vertical w-100">
+                        <button class="btn btn-sm btn-outline-info text-left mb-1"
+                                onclick="setUrl('GET', '/api/students')">
+                            GET /api/students — Lấy tất cả
+                        </button>
+                        <button class="btn btn-sm btn-outline-info text-left mb-1"
+                                onclick="setUrl('GET', '/api/students?keyword=An')">
+                            GET /api/students?keyword=An — Tìm kiếm
+                        </button>
+                        <button class="btn btn-sm btn-outline-info text-left mb-1"
+                                onclick="setUrl('GET', '/api/students/1')">
+                            GET /api/students/1 — Lấy theo ID
+                        </button>
+                        <button class="btn btn-sm btn-outline-success text-left mb-1"
+                                onclick="setUrl('POST', '/api/students')">
+                            POST /api/students — Thêm mới
+                        </button>
+                        <button class="btn btn-sm btn-outline-warning text-left mb-1"
+                                onclick="setUrl('PUT', '/api/students/1')">
+                            PUT /api/students/1 — Cập nhật
+                        </button>
+                        <button class="btn btn-sm btn-outline-danger text-left mb-1"
+                                onclick="setUrl('DELETE', '/api/students/1')">
+                            DELETE /api/students/1 — Xóa
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Panel kết quả -->
+        <div class="col-md-7">
+            <div class="card card-success">
+                <div class="card-header">
+                    <h3 class="card-title"><i class="fas fa-terminal mr-2"></i>Kết Quả</h3>
+                    <div class="card-tools">
+                        <span id="statusBadge" class="badge"></span>
+                    </div>
+                </div>
+                <div class="card-body p-0">
+                    <pre id="responseOutput"
+                         style="background:#1e1e1e;color:#d4d4d4;padding:15px;min-height:400px;
+                                border-radius:0 0 4px 4px;margin:0;overflow:auto;font-size:0.85rem;">
+Kết quả sẽ hiển thị ở đây...</pre>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function setUrl(method, url) {
+            document.getElementById('method').value = method;
+            document.getElementById('url').value = url;
+            toggleBody();
+        }
+
+        document.getElementById('method').addEventListener('change', toggleBody);
+
+        function toggleBody() {
+            const method = document.getElementById('method').value;
+            document.getElementById('bodyGroup').style.display =
+                (method === 'POST' || method === 'PUT') ? 'block' : 'none';
+        }
+
+        async function sendRequest() {
+            const method = document.getElementById('method').value;
+            const url = document.getElementById('url').value;
+            const bodyText = document.getElementById('body').value;
+            const output = document.getElementById('responseOutput');
+            const badge = document.getElementById('statusBadge');
+
+            output.textContent = 'Đang gửi request...';
+            badge.textContent = '';
+            badge.className = 'badge';
+
+            try {
+                const options = {
+                    method,
+                    headers: { 'Content-Type': 'application/json' }
+                };
+                if ((method === 'POST' || method === 'PUT') && bodyText.trim()) {
+                    options.body = bodyText;
+                }
+
+                const response = await fetch(url, options);
+                const statusCode = response.status;
+
+                badge.textContent = statusCode;
+                badge.className = 'badge ' + (response.ok ? 'badge-success' : 'badge-danger');
+
+                let data;
+                const contentType = response.headers.get('content-type');
+                if (contentType && contentType.includes('application/json')) {
+                    data = await response.json();
+                    output.textContent = JSON.stringify(data, null, 2);
+                } else {
+                    output.textContent = await response.text();
+                }
+            } catch (err) {
+                badge.textContent = 'Error';
+                badge.className = 'badge badge-danger';
+                output.textContent = 'Lỗi: ' + err.message;
+            }
+        }
+    </script>
+
+</div>
+</body>
+</html>

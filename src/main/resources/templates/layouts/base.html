@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:fragment="layout(title, content)">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="x-ua-compatible" content="ie=edge">
+    <title th:text="${title} + ' | Quản Lý Sinh Viên'">Quản Lý Sinh Viên</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/admin-lte@3.2.0/dist/css/adminlte.min.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap">
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-dark: #3730a3;
+            --primary-light: #818cf8;
+            --accent: #06b6d4;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --sidebar-bg: linear-gradient(160deg, #1e1b4b 0%, #312e81 60%, #1e3a5f 100%);
+        }
+
+        body, .content-wrapper, .main-footer { font-family: 'Inter', sans-serif; }
+
+        /* ── Sidebar ─────────────────────────────────── */
+        .main-sidebar { background: var(--sidebar-bg) !important; box-shadow: 4px 0 20px rgba(0,0,0,.3); }
+
+        .brand-link {
+            border-bottom: 1px solid rgba(255,255,255,.1) !important;
+            padding: 16px 20px !important;
+            background: rgba(0,0,0,.15);
+            transition: background .2s;
+        }
+        .brand-link:hover { background: rgba(0,0,0,.25) !important; }
+        .brand-text { font-size: 1.15rem; font-weight: 700; letter-spacing: .5px; color: #fff !important; }
+
+        .user-panel { border-bottom: 1px solid rgba(255,255,255,.1) !important; }
+        .user-panel .info a { color: #c7d2fe !important; font-weight: 500; }
+
+        .nav-sidebar .nav-link {
+            border-radius: 10px !important;
+            margin: 3px 10px;
+            padding: 10px 14px !important;
+            color: #a5b4fc !important;
+            transition: all .2s ease;
+        }
+        .nav-sidebar .nav-link:hover {
+            background: rgba(255,255,255,.12) !important;
+            color: #fff !important;
+            transform: translateX(3px);
+        }
+        .nav-sidebar .nav-link.active {
+            background: linear-gradient(90deg, var(--primary), var(--accent)) !important;
+            color: #fff !important;
+            box-shadow: 0 4px 12px rgba(79,70,229,.4);
+        }
+        .nav-sidebar .nav-link .nav-icon { width: 22px; }
+
+        /* ── Navbar ──────────────────────────────────── */
+        .main-header.navbar {
+            background: #fff !important;
+            box-shadow: 0 2px 12px rgba(0,0,0,.08) !important;
+            border-bottom: none !important;
+        }
+        .main-header .nav-link { color: #374151 !important; font-weight: 500; }
+        .main-header .nav-link:hover { color: var(--primary) !important; }
+
+        /* ── Content area ────────────────────────────── */
+        .content-wrapper { background: #f5f7ff; }
+        .content-header { padding: 20px 30px 5px; }
+        .content-header h1 { font-size: 1.5rem; font-weight: 700; color: #1e1b4b; }
+        .breadcrumb-item a { color: var(--primary); }
+
+        /* ── Cards ───────────────────────────────────── */
+        .card {
+            border-radius: 14px !important;
+            border: none !important;
+            box-shadow: 0 2px 16px rgba(79,70,229,.07) !important;
+            transition: box-shadow .25s, transform .25s;
+        }
+        .card:hover { box-shadow: 0 6px 28px rgba(79,70,229,.13) !important; }
+        .card-header {
+            border-radius: 14px 14px 0 0 !important;
+            background: #fff !important;
+            border-bottom: 1px solid #e8eaf6 !important;
+            padding: 16px 20px !important;
+        }
+        .card-primary.card-outline { border-top: 3px solid var(--primary) !important; }
+        .card-title { font-weight: 600; color: #1e1b4b; font-size: 1rem; }
+        .card-footer { background: #fafafa !important; border-top: 1px solid #e8eaf6 !important; border-radius: 0 0 14px 14px !important; }
+
+        /* ── Stat boxes ──────────────────────────────── */
+        .small-box { border-radius: 14px !important; overflow: hidden; transition: transform .25s, box-shadow .25s; }
+        .small-box:hover { transform: translateY(-4px); box-shadow: 0 10px 30px rgba(0,0,0,.15) !important; }
+        .small-box h3 { font-weight: 700; }
+        .small-box-footer { background: rgba(0,0,0,.12) !important; transition: background .2s; }
+        .small-box-footer:hover { background: rgba(0,0,0,.22) !important; }
+
+        /* ── Table ───────────────────────────────────── */
+        .table thead th {
+            background: linear-gradient(90deg, #1e1b4b, #312e81) !important;
+            color: #c7d2fe !important;
+            font-weight: 600;
+            font-size: .8rem;
+            text-transform: uppercase;
+            letter-spacing: .6px;
+            border: none !important;
+            padding: 14px 12px !important;
+        }
+        .table tbody tr { transition: background .15s, transform .15s; }
+        .table tbody tr:hover { background: #eef2ff !important; transform: scale(1.002); }
+        .table td { vertical-align: middle !important; border-color: #e8eaf6 !important; }
+
+        /* Avatar initials */
+        .avatar-circle {
+            width: 36px; height: 36px; border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: #fff; display: inline-flex; align-items: center; justify-content: center;
+            font-weight: 700; font-size: .8rem; flex-shrink: 0;
+        }
+
+        /* ── Badges ──────────────────────────────────── */
+        .badge { border-radius: 6px !important; font-weight: 500; padding: 4px 8px; }
+        .badge-info    { background: #dbeafe !important; color: #1d4ed8 !important; }
+        .badge-secondary { background: #f1f5f9 !important; color: #475569 !important; }
+        .badge-primary { background: #ede9fe !important; color: #5b21b6 !important; }
+        .badge-success { background: #d1fae5 !important; color: #065f46 !important; }
+        .badge-warning { background: #fef3c7 !important; color: #92400e !important; }
+        .badge-danger  { background: #fee2e2 !important; color: #991b1b !important; }
+
+        /* ── Buttons ─────────────────────────────────── */
+        .btn { border-radius: 8px !important; font-weight: 500; transition: all .2s; }
+        .btn-primary  { background: var(--primary) !important; border-color: var(--primary) !important; }
+        .btn-primary:hover  { background: var(--primary-dark) !important; box-shadow: 0 4px 12px rgba(79,70,229,.35) !important; transform: translateY(-1px); }
+        .btn-warning  { background: var(--warning) !important; border-color: var(--warning) !important; color: #fff !important; }
+        .btn-warning:hover  { filter: brightness(1.1); transform: translateY(-1px); }
+        .btn-danger   { background: var(--danger) !important; border-color: var(--danger) !important; }
+        .btn-danger:hover   { filter: brightness(1.1); transform: translateY(-1px); }
+        .btn-info     { background: var(--accent) !important; border-color: var(--accent) !important; }
+        .btn-info:hover     { filter: brightness(1.1); transform: translateY(-1px); }
+        .btn-secondary:hover { transform: translateY(-1px); }
+
+        /* ── Forms ───────────────────────────────────── */
+        .form-control {
+            border-radius: 9px !important;
+            border: 1.5px solid #e0e7ff !important;
+            padding: 10px 14px !important;
+            transition: border-color .2s, box-shadow .2s;
+            font-size: .92rem;
+        }
+        .form-control:focus {
+            border-color: var(--primary) !important;
+            box-shadow: 0 0 0 3px rgba(79,70,229,.12) !important;
+        }
+        .input-group-text {
+            background: #f0f0ff !important;
+            border: 1.5px solid #e0e7ff !important;
+            border-right: none !important;
+            color: var(--primary) !important;
+            border-radius: 9px 0 0 9px !important;
+        }
+        .input-group .form-control { border-left: none !important; border-radius: 0 9px 9px 0 !important; }
+        label { font-weight: 600; color: #374151; font-size: .88rem; margin-bottom: 5px; }
+
+        /* ── Footer ──────────────────────────────────── */
+        .main-footer {
+            background: #fff !important;
+            border-top: 1px solid #e8eaf6 !important;
+            color: #6b7280;
+            font-size: .85rem;
+        }
+
+        /* ── Scrollbar ───────────────────────────────── */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #c7d2fe; border-radius: 3px; }
+
+        /* ── Fade-in animation ───────────────────────── */
+        .content { animation: fadeInUp .35s ease; }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(12px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="hold-transition sidebar-mini layout-fixed">
+<div class="wrapper">
+
+    <!-- Navbar -->
+    <nav class="main-header navbar navbar-expand navbar-white navbar-light">
+        <ul class="navbar-nav">
+            <li class="nav-item">
+                <a class="nav-link" data-widget="pushmenu" href="#" role="button">
+                    <i class="fas fa-bars"></i>
+                </a>
+            </li>
+            <li class="nav-item d-none d-sm-inline-block">
+                <a th:href="@{/students}" class="nav-link">Trang chủ</a>
+            </li>
+        </ul>
+        <ul class="navbar-nav ml-auto">
+            <li class="nav-item">
+                <span class="nav-link">
+                    <span style="background:linear-gradient(135deg,#4f46e5,#06b6d4);color:#fff;border-radius:50%;width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:700;margin-right:6px;">A</span>
+                    Admin
+                </span>
+            </li>
+        </ul>
+    </nav>
+
+    <!-- Sidebar -->
+    <aside class="main-sidebar elevation-4">
+        <a th:href="@{/students}" class="brand-link">
+            <span style="background:linear-gradient(135deg,#6366f1,#06b6d4);border-radius:10px;padding:6px 9px;margin-right:10px;display:inline-flex;">
+                <i class="fas fa-graduation-cap" style="color:#fff;font-size:1rem;"></i>
+            </span>
+            <span class="brand-text">Student</span>
+        </a>
+
+        <div class="sidebar">
+            <div class="user-panel mt-3 pb-3 mb-3 d-flex">
+                <div class="image">
+                    <span class="avatar-circle" style="margin-left:8px;margin-top:2px;">A</span>
+                </div>
+                <div class="info">
+                    <a href="#" class="d-block" style="color:#c7d2fe!important;font-weight:600;">Administrator</a>
+                    <small style="color:#818cf8;">Quản trị viên</small>
+                </div>
+            </div>
+            <nav class="mt-2">
+                <ul class="nav nav-pills nav-sidebar flex-column" data-widget="treeview" role="menu">
+                    <li class="nav-item">
+                        <a th:href="@{/students}"
+                           th:class="'nav-link' + (${activePage == 'students'} ? ' active' : '')">
+                            <i class="nav-icon fas fa-users"></i>
+                            <p>Danh sách sinh viên</p>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a th:href="@{/students/add}"
+                           th:class="'nav-link' + (${activePage == 'add'} ? ' active' : '')">
+                            <i class="nav-icon fas fa-user-plus"></i>
+                            <p>Thêm sinh viên</p>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a th:href="@{/api-test}"
+                           th:class="'nav-link' + (${activePage == 'api-test'} ? ' active' : '')">
+                            <i class="nav-icon fas fa-code"></i>
+                            <p>Test API</p>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </aside>
+
+    <!-- Content Wrapper -->
+    <div class="content-wrapper">
+        <div class="content-header">
+            <div class="container-fluid">
+                <div class="row mb-2">
+                    <div class="col-sm-6">
+                        <h1 class="m-0" th:text="${title}">Trang</h1>
+                    </div>
+                    <div class="col-sm-6">
+                        <ol class="breadcrumb float-sm-right" style="background:transparent;">
+                            <li class="breadcrumb-item">
+                                <a th:href="@{/students}"><i class="fas fa-home mr-1"></i>Trang chủ</a>
+                            </li>
+                            <li class="breadcrumb-item active" th:text="${title}">Trang</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="content">
+            <div class="container-fluid" th:replace="${content}">
+                Nội dung trang
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="main-footer">
+        <strong>Quản Lý Sinh Viên &copy; 2024</strong>
+        <div class="float-right d-none d-sm-inline-block">
+            <b>Phiên bản</b> 1.0.0
+        </div>
+    </footer>
+
+    <aside class="control-sidebar control-sidebar-dark"></aside>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/admin-lte@3.2.0/dist/js/adminlte.min.js"></script>
+</body>
+</html>

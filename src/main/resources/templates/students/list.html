@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layouts/base :: layout('Danh Sách Sinh Viên', ~{::content})}">
+<body>
+<div th:fragment="content">
+
+    <!-- Stat boxes -->
+    <div class="row mb-4">
+        <div class="col-lg-3 col-6">
+            <div class="small-box" style="background:linear-gradient(135deg,#4f46e5,#818cf8);">
+                <div class="inner">
+                    <h3 th:text="${totalStudents}" style="color:#fff;font-weight:700;">0</h3>
+                    <p style="color:#c7d2fe;">Tổng sinh viên</p>
+                </div>
+                <div class="icon" style="color:rgba(255,255,255,.2);"><i class="fas fa-users"></i></div>
+                <a th:href="@{/students}" class="small-box-footer" style="color:#c7d2fe;">
+                    Xem tất cả <i class="fas fa-arrow-circle-right ml-1"></i>
+                </a>
+            </div>
+        </div>
+        <div class="col-lg-3 col-6">
+            <div class="small-box" style="background:linear-gradient(135deg,#0891b2,#06b6d4);">
+                <div class="inner">
+                    <h3 style="color:#fff;font-weight:700;">
+                        <i class="fas fa-search fa-sm"></i>
+                    </h3>
+                    <p style="color:#a5f3fc;">Tìm kiếm nhanh</p>
+                </div>
+                <div class="icon" style="color:rgba(255,255,255,.2);"><i class="fas fa-search"></i></div>
+                <a th:href="@{/students}" class="small-box-footer" style="color:#a5f3fc;">
+                    Làm mới <i class="fas fa-redo ml-1"></i>
+                </a>
+            </div>
+        </div>
+        <div class="col-lg-3 col-6">
+            <div class="small-box" style="background:linear-gradient(135deg,#059669,#10b981);">
+                <div class="inner">
+                    <h3 style="color:#fff;font-weight:700;"><i class="fas fa-user-plus fa-sm"></i></h3>
+                    <p style="color:#a7f3d0;">Thêm mới</p>
+                </div>
+                <div class="icon" style="color:rgba(255,255,255,.2);"><i class="fas fa-plus-circle"></i></div>
+                <a th:href="@{/students/add}" class="small-box-footer" style="color:#a7f3d0;">
+                    Thêm sinh viên <i class="fas fa-arrow-circle-right ml-1"></i>
+                </a>
+            </div>
+        </div>
+        <div class="col-lg-3 col-6">
+            <div class="small-box" style="background:linear-gradient(135deg,#d97706,#f59e0b);">
+                <div class="inner">
+                    <h3 style="color:#fff;font-weight:700;"><i class="fas fa-code fa-sm"></i></h3>
+                    <p style="color:#fde68a;">REST API</p>
+                </div>
+                <div class="icon" style="color:rgba(255,255,255,.2);"><i class="fas fa-code"></i></div>
+                <a th:href="@{/api-test}" class="small-box-footer" style="color:#fde68a;">
+                    Test API <i class="fas fa-arrow-circle-right ml-1"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Danh sách card -->
+    <div class="card card-primary card-outline">
+        <div class="card-header d-flex align-items-center justify-content-between flex-wrap" style="gap:10px;">
+            <h3 class="card-title mb-0">
+                <i class="fas fa-list mr-2" style="color:#4f46e5;"></i>Danh Sách Sinh Viên
+            </h3>
+            <div class="d-flex align-items-center" style="gap:8px;">
+                <form th:action="@{/students}" method="get" class="input-group input-group-sm" style="width:280px;">
+                    <div class="input-group-prepend">
+                        <span class="input-group-text"><i class="fas fa-search"></i></span>
+                    </div>
+                    <input type="text" name="keyword" class="form-control"
+                           th:value="${keyword}" placeholder="Tìm tên hoặc mã SV...">
+                    <div class="input-group-append">
+                        <button type="submit" class="btn btn-primary btn-sm">Tìm</button>
+                        <a th:href="@{/students}" class="btn btn-light btn-sm" th:if="${keyword != null}" title="Xoá tìm kiếm">
+                            <i class="fas fa-times"></i>
+                        </a>
+                    </div>
+                </form>
+                <a th:href="@{/students/add}" class="btn btn-primary btn-sm">
+                    <i class="fas fa-plus mr-1"></i>Thêm mới
+                </a>
+            </div>
+        </div>
+
+        <div class="card-body p-0">
+            <!-- Empty state -->
+            <div th:if="${students.isEmpty()}" class="text-center py-5">
+                <div style="background:#f0f0ff;border-radius:50%;width:80px;height:80px;display:inline-flex;align-items:center;justify-content:center;margin-bottom:16px;">
+                    <i class="fas fa-search fa-2x" style="color:#818cf8;"></i>
+                </div>
+                <p class="text-muted mb-3">Không tìm thấy sinh viên nào.</p>
+                <a th:href="@{/students}" class="btn btn-sm btn-outline-primary" th:if="${keyword != null}">
+                    <i class="fas fa-redo mr-1"></i>Xem tất cả
+                </a>
+            </div>
+
+            <table class="table table-hover mb-0" th:if="${!students.isEmpty()}">
+                <thead>
+                    <tr>
+                        <th style="width:50px;">#</th>
+                        <th>Sinh Viên</th>
+                        <th>Email</th>
+                        <th>Điện Thoại</th>
+                        <th>Ngành</th>
+                        <th>Năm</th>
+                        <th style="width:120px;">Thao Tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="s, i : ${students}">
+                        <td class="text-muted" th:text="${i.count}" style="font-size:.85rem;"></td>
+                        <td>
+                            <div class="d-flex align-items-center" style="gap:10px;">
+                                <span class="avatar-circle" th:text="${#strings.substring(s.fullName, 0, 1).toUpperCase()}">A</span>
+                                <div>
+                                    <a th:href="@{/students/{id}(id=${s.id})}" th:text="${s.fullName}"
+                                       style="font-weight:600;color:#1e1b4b;text-decoration:none;"></a>
+                                    <br>
+                                    <span class="badge badge-secondary" th:text="${s.studentCode}" style="font-size:.75rem;"></span>
+                                </div>
+                            </div>
+                        </td>
+                        <td style="color:#4b5563;" th:text="${s.email ?: '—'}"></td>
+                        <td style="color:#4b5563;" th:text="${s.phone ?: '—'}"></td>
+                        <td>
+                            <span class="badge badge-info" th:text="${s.major}"></span>
+                        </td>
+                        <td style="color:#4b5563;font-weight:500;" th:text="${s.enrollmentYear ?: '—'}"></td>
+                        <td>
+                            <a th:href="@{/students/{id}(id=${s.id})}"
+                               class="btn btn-sm btn-info" title="Xem chi tiết"
+                               style="padding:5px 8px;">
+                                <i class="fas fa-eye"></i>
+                            </a>
+                            <a th:href="@{/students/edit/{id}(id=${s.id})}"
+                               class="btn btn-sm btn-warning" title="Chỉnh sửa"
+                               style="padding:5px 8px;">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                            <a th:href="@{/students/delete/{id}(id=${s.id})}"
+                               class="btn btn-sm btn-danger" title="Xóa"
+                               style="padding:5px 8px;"
+                               onclick="return confirm('Bạn có chắc muốn xóa sinh viên này?')">
+                                <i class="fas fa-trash"></i>
+                            </a>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="card-footer d-flex align-items-center justify-content-between" th:if="${!students.isEmpty()}">
+            <span class="text-muted" style="font-size:.88rem;">
+                Hiển thị <strong th:text="${students.size()}">0</strong> sinh viên
+                <span th:if="${keyword != null}">
+                    &nbsp;cho từ khóa &ldquo;<strong th:text="${keyword}"></strong>&rdquo;
+                </span>
+            </span>
+        </div>
+    </div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layouts/base :: layout(${isEdit} ? 'Chỉnh Sửa Sinh Viên' : 'Thêm Sinh Viên', ~{::content})}">
+<body>
+<div th:fragment="content">
+
+    <div class="row justify-content-center">
+        <div class="col-md-9 col-lg-8">
+            <div class="card" style="border-top:3px solid #4f46e5!important;">
+
+                <!-- Card header với gradient -->
+                <div class="card-header" style="background:linear-gradient(90deg,#f5f3ff,#ede9fe)!important;">
+                    <div class="d-flex align-items-center" style="gap:12px;">
+                        <span style="background:linear-gradient(135deg,#4f46e5,#06b6d4);border-radius:10px;padding:10px;display:inline-flex;">
+                            <i th:class="${isEdit} ? 'fas fa-edit fa-lg' : 'fas fa-user-plus fa-lg'"
+                               style="color:#fff;"></i>
+                        </span>
+                        <div>
+                            <h3 class="card-title mb-0" style="font-size:1.1rem;">
+                                <span th:text="${isEdit} ? 'Cập nhật thông tin sinh viên' : 'Thêm sinh viên mới'"></span>
+                            </h3>
+                            <small class="text-muted">Điền đầy đủ thông tin vào form bên dưới</small>
+                        </div>
+                    </div>
+                </div>
+
+                <form th:action="@{/students/save}" th:object="${student}" method="post">
+                    <input type="hidden" th:field="*{id}">
+                    <div class="card-body" style="padding:28px;">
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="fullName">
+                                        <i class="fas fa-user mr-1" style="color:#4f46e5;"></i>
+                                        Họ và Tên <span class="text-danger">*</span>
+                                    </label>
+                                    <input type="text" class="form-control" id="fullName"
+                                           th:field="*{fullName}" placeholder="Nhập họ và tên đầy đủ"
+                                           required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="studentCode">
+                                        <i class="fas fa-id-badge mr-1" style="color:#4f46e5;"></i>
+                                        Mã Sinh Viên
+                                    </label>
+                                    <input type="text" class="form-control" id="studentCode"
+                                           th:field="*{studentCode}" placeholder="VD: SV001">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="email">
+                                        <i class="fas fa-envelope mr-1" style="color:#4f46e5;"></i>
+                                        Email
+                                    </label>
+                                    <div class="input-group">
+                                        <div class="input-group-prepend">
+                                            <span class="input-group-text"><i class="fas fa-envelope"></i></span>
+                                        </div>
+                                        <input type="email" class="form-control" id="email"
+                                               th:field="*{email}" placeholder="email@example.com">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="phone">
+                                        <i class="fas fa-phone mr-1" style="color:#4f46e5;"></i>
+                                        Điện Thoại
+                                    </label>
+                                    <div class="input-group">
+                                        <div class="input-group-prepend">
+                                            <span class="input-group-text"><i class="fas fa-phone"></i></span>
+                                        </div>
+                                        <input type="text" class="form-control" id="phone"
+                                               th:field="*{phone}" placeholder="0901234567">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="major">
+                                        <i class="fas fa-graduation-cap mr-1" style="color:#4f46e5;"></i>
+                                        Ngành Học
+                                    </label>
+                                    <select class="form-control" id="major" th:field="*{major}">
+                                        <option value="">-- Chọn ngành --</option>
+                                        <option value="CNTT">Công nghệ thông tin</option>
+                                        <option value="KTPM">Kỹ thuật phần mềm</option>
+                                        <option value="HTTT">Hệ thống thông tin</option>
+                                        <option value="KHMT">Khoa học máy tính</option>
+                                        <option value="MMT">Mạng máy tính</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="enrollmentYear">
+                                        <i class="fas fa-calendar-alt mr-1" style="color:#4f46e5;"></i>
+                                        Năm Nhập Học
+                                    </label>
+                                    <input type="number" class="form-control" id="enrollmentYear"
+                                           th:field="*{enrollmentYear}"
+                                           placeholder="VD: 2024" min="2000" max="2099">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group mb-0">
+                            <label for="address">
+                                <i class="fas fa-map-marker-alt mr-1" style="color:#4f46e5;"></i>
+                                Địa Chỉ
+                            </label>
+                            <textarea class="form-control" id="address" rows="3"
+                                      th:field="*{address}" placeholder="Nhập địa chỉ..."></textarea>
+                        </div>
+
+                    </div>
+
+                    <div class="card-footer d-flex align-items-center" style="gap:8px;">
+                        <button type="submit" class="btn btn-primary">
+                            <i th:class="${isEdit} ? 'fas fa-save mr-1' : 'fas fa-plus mr-1'"></i>
+                            <span th:text="${isEdit} ? 'Lưu thay đổi' : 'Thêm sinh viên'"></span>
+                        </button>
+                        <a th:href="@{/students}" class="btn btn-secondary">
+                            <i class="fas fa-times mr-1"></i> Hủy
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+</div>
+</body>
+</html>
